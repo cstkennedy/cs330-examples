@@ -147,7 +147,7 @@ impl PyPlayer {
     pub fn get_name(&self) -> PyResult<String> {
         match &self.player {
             Some(player) => Ok(player.get_name().to_owned()),
-            None => todo!()
+            None => todo!(),
         }
     }
 

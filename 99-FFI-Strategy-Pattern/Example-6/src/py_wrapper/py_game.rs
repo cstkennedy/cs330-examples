@@ -1,4 +1,6 @@
+use pyo3::inspect::PyStaticExpr;
 use pyo3::prelude::*;
+use pyo3::type_hint_identifier;
 
 use crate::game::{CompletedGame, Game};
 use crate::player::Player;
@@ -20,14 +22,16 @@ impl From<Game<Player, Player>> for PyGame {
 impl<'a, 'py> FromPyObject<'a, 'py> for Player {
     type Error = PyErr;
 
+    const INPUT_TYPE: PyStaticExpr = type_hint_identifier!("tictactoe", "Player");
+
     fn extract(obj: Borrowed<'a, 'py, PyAny>) -> Result<Self, Self::Error> {
         let mut py_player: PyRefMut<'_, PyPlayer> = obj.extract()?;
 
         match py_player.player.take() {
             None => Err(pyo3::exceptions::PyValueError::new_err(
-                "Player has already been exhausted"
+                "Player has already been exhausted",
             )),
-            Some(player) => Ok(player)
+            Some(player) => Ok(player),
         }
     }
 }
@@ -57,11 +61,12 @@ impl PyGame {
         game
     }
 
-    pub fn play_match(&mut self) -> PyResult<PyCompletedGame> {
+    pub fn play_match(&mut self) -> PyResult<ReplacementPyCompletedGame> {
         let game = self.game.take().unwrap();
         let completed_game = game.play_match();
 
-        Ok(completed_game.into())
+        // Ok(completed_game.into())
+        completed_game.try_into()
     }
 
     pub fn __repr__(&self) -> PyResult<String> {
@@ -129,5 +134,81 @@ impl PyCompletedGame {
 
     pub fn __str__(&self) -> String {
         self.game.to_string()
+    }
+}
+
+/*
+impl TryFrom<Player> for Py<PyPlayer> {
+    type Error = PyErr;
+
+    fn try_from(player: Player) -> Result<Self, Self::Error> {
+        let py_player = PyPlayer::from(player);
+
+        Py::new(py, py_player)
+    }
+}
+*/
+
+// Thank you Gemini (convert TryFrom to IntoPyObject)
+impl<'py> IntoPyObject<'py> for Player {
+    type Target = PyPlayer;
+    type Output = Bound<'py, Self::Target>;
+    type Error = PyErr;
+
+    fn into_pyobject(self, py: Python<'py>) -> Result<Self::Output, Self::Error> {
+        let py_player = PyPlayer::from(self);
+
+        Bound::new(py, py_player)
+    }
+}
+
+impl TryFrom<CompletedGame> for ReplacementPyCompletedGame {
+    type Error = PyErr;
+
+    fn try_from(game: CompletedGame) -> Result<Self, Self::Error> {
+        Python::attach(|py| match game {
+            CompletedGame::Win { winner, loser } => Ok(Self::Win {
+                winner: winner.into_pyobject(py)?.unbind(),
+                loser: loser.into_pyobject(py)?.unbind(),
+            }),
+            _ => todo!(),
+        })
+    }
+}
+
+#[pyclass]
+pub enum ReplacementPyCompletedGame {
+    Win {
+        winner: Py<PyPlayer>,
+        loser: Py<PyPlayer>,
+    },
+    Stalemate {
+        player_1: Py<PyPlayer>,
+        player_2: Py<PyPlayer>,
+    },
+    Forfeit {
+        winner: Py<PyPlayer>,
+        loser: Py<PyPlayer>,
+    },
+}
+
+#[pymethods]
+impl ReplacementPyCompletedGame {
+    // Thank you Gemini for "py: Python<'_>" and ".borrow"
+    fn __str__(&self, py: Python<'_>) -> PyResult<String> {
+        match *self {
+            Self::Win { ref winner, .. } => {
+                Ok(format!("Congratulations {}!!", winner.borrow(py).get_name()?))
+            }
+            Self::Stalemate { .. } => {
+                Ok(format!("Stalemate..."))
+            }
+            Self::Forfeit {
+                winner: _, // ignore
+                ref loser,
+            } => {
+                Ok(format!("{} forfeited.", loser.borrow(py).get_name()?))
+            }
+        }
     }
 }

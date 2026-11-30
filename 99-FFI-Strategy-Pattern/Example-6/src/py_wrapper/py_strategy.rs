@@ -45,6 +45,8 @@ impl super::traits::DunderRepr for PyStrategy {
     }
 }
 
+// TODO: Use pyprotocol! macro once PyO3 releases 0.31
+
 #[derive(Debug)]
 pub struct PyStrategy {
     pub(crate) wrapped: Py<PyAny>, // TODO: this should not be public
