@@ -1,6 +1,7 @@
 use pyo3::prelude::*;
 
 use crate::board::Position;
+use crate::error::PyCatchAllError;
 use crate::error::{StrategyCreationError, StrategyError};
 use crate::strategy::Strategy;
 
@@ -38,7 +39,8 @@ impl Strategy for PyStrategy {
             let obj = self.wrapped.bind(py);
 
             obj.call_method0(pyo3::intern!(py, "next_move"))
-                .map_err(|_| StrategyError::OutOfMovesError { num_moves: 0 }) // TODO: Fix
+                // .map_err(|_| StrategyError::OutOfMovesError { num_moves: 0 })
+                .map_err(|py_err| StrategyError::from(py_err))
                 .and_then(|raw_move| Ok(raw_move.extract::<usize>()?.try_into()?))
         })
     }

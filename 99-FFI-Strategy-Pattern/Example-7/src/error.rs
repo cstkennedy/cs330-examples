@@ -34,14 +34,6 @@ pub enum StrategyError {
     OutOfMovesError { num_moves: usize },
 }
 
-/*
-impl From<PyErr> for StrategyError {
-    fn from(py_err: PyErr) -> Self {
-        StrategyError::PyCatchAllError(py_err)
-    }
-}
-*/
-
 impl From<PyErr> for PyCatchAllError {
     fn from(py_err: PyErr) -> Self {
         PyCatchAllError { wrapped: py_err }
@@ -54,23 +46,6 @@ impl From<PyErr> for StrategyError {
     }
 }
 
-/*
-impl PartialEq for StrategyError {
-    fn eq(&self, rhs: &Self) -> bool {
-        match (self, rhs) {
-            (Self::PyCatchAllError(_lhs_err), Self::PyCatchAllError(_rhs_err)) => todo!(),
-            (Self::ParseError(lhs_err), Self::ParseError(rhs_err)) => lhs_err == rhs_err,
-            (Self::PositionError(lhs_err), Self::PositionError(rhs_err)) => lhs_err == rhs_err,
-            (
-                Self::OutOfMovesError { num_moves: lhs },
-                Self::OutOfMovesError { num_moves: rhs },
-            ) => lhs == rhs,
-            _ => false,
-        }
-    }
-}
-*/
-
 #[derive(Debug, Error)]
 #[error(transparent)]
 pub struct PyCatchAllError {
@@ -79,7 +54,12 @@ pub struct PyCatchAllError {
 
 impl PartialEq for PyCatchAllError {
     fn eq(&self, rhs: &Self) -> bool {
-        // todo!();
         false
+    }
+}
+
+impl From<StrategyCreationError> for PyErr {
+    fn from(error: StrategyCreationError) -> Self {
+        pyo3::exceptions::PyValueError::new_err(error.to_string())
     }
 }

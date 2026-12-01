@@ -44,6 +44,21 @@ def test_create_computer() -> None:
 
     assert_that(player.name, is_("Jay"))
 
+def test_create_computer_failure_1() -> None:
+    with pytest.raises(ValueError):
+        _ = Player.create_computer(
+            name="Jay",
+            moves=[5, 0],
+        )
+
+
+def test_create_computer_failure_2() -> None:
+    with pytest.raises(ValueError):
+        _ = Player.create_computer(
+            name="Jay",
+            moves=[10, 0],
+        )
+
 
 def test_create_custom_computer_success() -> None:
     player = Player.create_custom_computer(

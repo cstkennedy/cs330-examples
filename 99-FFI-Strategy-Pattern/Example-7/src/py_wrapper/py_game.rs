@@ -4,8 +4,7 @@ use pyo3::type_hint_identifier;
 use crate::game::{CompletedGame, Game};
 use crate::player::Player;
 use crate::py_wrapper::py_player::*;
-use crate::py_wrapper::traits::{self, DunderRepr, PyWrapped, PyWrapper};
-use crate::strategy::*;
+use crate::py_wrapper::traits::{self, DunderRepr, PyWrapped};
 
 #[pyclass(name = "Game")]
 pub struct PyGame {
@@ -32,8 +31,13 @@ impl PyGame {
     }
 
     pub fn play_match(&mut self) -> PyResult<PyCompletedGame> {
-        let game = self.game.take().unwrap();
-        let completed_game = game.play_match();
+        let completed_game = self
+            .game
+            .take()
+            .ok_or_else(|| {
+                pyo3::exceptions::PyValueError::new_err("Game has already been exhausted")
+            })?
+            .play_match();
 
         completed_game.try_into()
     }

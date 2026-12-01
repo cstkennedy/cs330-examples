@@ -116,7 +116,7 @@ impl PyPlayer {
     pub fn create_computer(name: &str, moves: Vec<usize>) -> PyResult<Self> {
         Ok(Self::impl_create_computer(
             name,
-            PredefinedMoves::from_iterable_nondiscarding(moves).unwrap(),
+            PredefinedMoves::from_iterable_nondiscarding(moves)?,
         ))
     }
 
@@ -137,4 +137,3 @@ impl PyPlayer {
         self.repr_helper()
     }
 }
-
