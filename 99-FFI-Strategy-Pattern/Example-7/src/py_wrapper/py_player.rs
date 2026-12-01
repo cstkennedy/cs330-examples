@@ -1,3 +1,4 @@
+use pyo3::exceptions::PyValueError;
 use pyo3::inspect::PyStaticExpr;
 use pyo3::prelude::*;
 use pyo3::type_hint_identifier;
@@ -45,9 +46,7 @@ impl<'a, 'py> FromPyObject<'a, 'py> for Player {
         let mut py_player: PyRefMut<'_, PyPlayer> = obj.extract()?;
 
         match py_player.player.take() {
-            None => Err(pyo3::exceptions::PyValueError::new_err(
-                "Player has already been exhausted",
-            )),
+            None => Err(PyValueError::new_err("Player has already been exhausted")),
             Some(player) => Ok(player),
         }
     }

@@ -16,13 +16,13 @@ pub enum StrategyCreationError {
     BatchValueError(Vec<usize>),
 }
 
-// #[derive(Debug, Error, PartialEq)]
-// #[derive(Debug, Error)]
 #[derive(Debug, Error, PartialEq)]
 pub enum StrategyError {
     #[error("{:?}", .0)]
-    // PyCatchAllError(PyErr), // TODO: Fix with something (that is actually) better
     PyCatchAllError(#[from] PyCatchAllError),
+
+    #[error("{:?}", .0)]
+    IOError(#[from] IOCatchAllError),
 
     #[error("{:?}", .0)]
     ParseError(#[from] std::num::ParseIntError),
@@ -30,8 +30,38 @@ pub enum StrategyError {
     #[error("{:?}", .0)]
     PositionError(#[from] PositionError),
 
-    #[error("Exhausted all {num_moves} prepared moves")]
-    OutOfMovesError { num_moves: usize },
+    #[error("Exhausted all prepared moves")]
+    OutOfMovesError { num_moves: Option<usize> }, // Fixed
+}
+
+#[derive(Debug, Error)]
+#[error(transparent)]
+pub struct IOCatchAllError {
+    wrapped: std::io::Error,
+}
+
+impl From<std::io::Error> for IOCatchAllError {
+    fn from(err: std::io::Error) -> Self {
+        IOCatchAllError { wrapped: err }
+    }
+}
+
+impl From<std::io::Error> for StrategyError {
+    fn from(err: std::io::Error) -> Self {
+        err.into()
+    }
+}
+
+impl PartialEq for IOCatchAllError {
+    fn eq(&self, rhs: &Self) -> bool {
+        false
+    }
+}
+
+#[derive(Debug, Error)]
+#[error(transparent)]
+pub struct PyCatchAllError {
+    wrapped: PyErr,
 }
 
 impl From<PyErr> for PyCatchAllError {
@@ -44,12 +74,6 @@ impl From<PyErr> for StrategyError {
     fn from(py_err: PyErr) -> Self {
         py_err.into()
     }
-}
-
-#[derive(Debug, Error)]
-#[error(transparent)]
-pub struct PyCatchAllError {
-    wrapped: PyErr,
 }
 
 impl PartialEq for PyCatchAllError {

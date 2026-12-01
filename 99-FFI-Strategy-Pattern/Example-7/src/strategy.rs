@@ -38,7 +38,7 @@ impl Strategy for KeyboardStrategy {
         print!("{}, {}", &self.name, Self::PROMPT_MSG);
         let _ = stdout().flush();
 
-        let choice: usize = Self::read_line_as_string().unwrap().parse()?;
+        let choice: usize = Self::read_line_as_string()?.parse()?; // Fixed - unwrap
 
         Ok(choice.try_into()?)
     }
@@ -108,7 +108,7 @@ impl Strategy for PredefinedMoves {
     fn next_move(&mut self) -> Result<Position, StrategyError> {
         if self.move_idx == self.my_moves.len() {
             return Err(StrategyError::OutOfMovesError {
-                num_moves: self.my_moves.len(),
+                num_moves: Some(self.my_moves.len()), // Fixed
             });
         }
 

@@ -67,9 +67,11 @@ impl Game<Player, Player> {
                 Err(StrategyError::PyCatchAllError(_)) => {
                     panic!()
                 }
-                //TODO: This fall through is bad... remove it.
-                // Err(_) => {}
-                Err(StrategyError::ParseError(_) | StrategyError::PositionError(_)) => {}
+                Err(
+                    StrategyError::ParseError(_)
+                    | StrategyError::PositionError(_)
+                    | StrategyError::IOError(_),
+                ) => {}
             }
         }
 

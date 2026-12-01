@@ -1,5 +1,4 @@
 use pyo3::prelude::*;
-use pyo3::type_hint_identifier;
 
 use crate::game::{CompletedGame, Game};
 use crate::player::Player;

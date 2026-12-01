@@ -1,8 +1,8 @@
+use pyo3::exceptions::PyTypeError;
 use pyo3::prelude::*;
 
 use crate::board::Position;
-use crate::error::PyCatchAllError;
-use crate::error::{StrategyCreationError, StrategyError};
+use crate::error::StrategyError;
 use crate::strategy::Strategy;
 
 impl super::traits::PyWrapped for Py<PyAny> {
@@ -53,7 +53,7 @@ impl<'a, 'py> FromPyObject<'a, 'py> for PyStrategy {
         let next_move_func = strategy.getattr("next_move")?;
         if !next_move_func.is_callable() {
             let class_name = strategy.get_type().name()?;
-            return Err(pyo3::exceptions::PyTypeError::new_err(format!(
+            return Err(PyTypeError::new_err(format!(
                 "'{class_name}.next_move' is not callable"
             )));
         }
