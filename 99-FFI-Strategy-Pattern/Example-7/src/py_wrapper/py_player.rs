@@ -3,6 +3,7 @@ use pyo3::inspect::PyStaticExpr;
 use pyo3::prelude::*;
 use pyo3::type_hint_identifier;
 
+use crate::error::StrategyCreationError;
 use crate::mono_strategy::MonoStrategy;
 use crate::player::Player;
 use crate::py_wrapper::py_strategy::*;
@@ -112,7 +113,7 @@ impl PyPlayer {
     }
 
     #[staticmethod]
-    pub fn create_computer(name: &str, moves: Vec<usize>) -> PyResult<Self> {
+    pub fn create_computer(name: &str, moves: Vec<usize>) -> Result<Self, StrategyCreationError> {
         Ok(Self::impl_create_computer(
             name,
             PredefinedMoves::from_iterable_nondiscarding(moves)?,
@@ -120,8 +121,8 @@ impl PyPlayer {
     }
 
     #[staticmethod]
-    pub fn create_custom_computer(name: &str, strategy: PyStrategy) -> PyResult<Self> {
-        Ok(Self::impl_create_computer(name, strategy))
+    pub fn create_custom_computer(name: &str, strategy: PyStrategy) -> Self {
+        Self::impl_create_computer(name, strategy)
     }
 
     #[getter]

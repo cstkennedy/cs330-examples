@@ -1,3 +1,4 @@
+use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
 use crate::game::{CompletedGame, Game};
@@ -33,9 +34,7 @@ impl PyGame {
         let completed_game = self
             .game
             .take()
-            .ok_or_else(|| {
-                pyo3::exceptions::PyValueError::new_err("Game has already been exhausted")
-            })?
+            .ok_or_else(|| PyValueError::new_err("Game has already been played"))?
             .play_match();
 
         completed_game.try_into()

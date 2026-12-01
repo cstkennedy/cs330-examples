@@ -38,10 +38,19 @@ impl Strategy for PyStrategy {
         Python::attach(|py| {
             let obj = self.wrapped.bind(py);
 
+            /*
             obj.call_method0(pyo3::intern!(py, "next_move"))
                 // .map_err(|_| StrategyError::OutOfMovesError { num_moves: 0 })
                 .map_err(|py_err| StrategyError::from(py_err))
                 .and_then(|raw_move| Ok(raw_move.extract::<usize>()?.try_into()?))
+            */
+
+            let the_move = obj
+                .call_method0(pyo3::intern!(py, "next_move"))?
+                .extract::<usize>()?
+                .try_into()?;
+
+            Ok(the_move)
         })
     }
 }
